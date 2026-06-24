@@ -1,0 +1,22 @@
+Router> enable
+Router# configure terminal
+Router(config)# hostname R2-FILIALE
+R2-FILIALE(config)# interface g0/0
+R2-FILIALE(config-if)# ip address 192.168.20.1 255.255.255.0
+R2-FILIALE(config-if)# no shutdown
+R2-FILIALE(config-if)# exit
+R2-FILIALE(config)# interface g0/1
+R2-FILIALE(config-if)# ip address 10.0.12.2 255.255.255.252
+R2-FILIALE(config-if)# no shutdown
+R2-FILIALE(config-if)# exit
+R2-FILIALE(config)# interface g0/2
+R2-FILIALE(config-if)# ip address 10.0.23.1 255.255.255.252
+R2-FILIALE(config-if)# no shutdown
+R2-FILIALE(config-if)# exit
+
+R2-FILIALE(config)# router ospf 1
+R2-FILIALE(config-router)# network 192.168.20.0 0.0.0.255 area 0
+R2-FILIALE(config-router)# network 10.0.12.0 0.0.0.3 area 0
+R2-FILIALE(config-router)# network 10.0.23.0 0.0.0.3 area 0
+R2-FILIALE# show ip ospf neighbor
+R2-FILIALE# show ip route

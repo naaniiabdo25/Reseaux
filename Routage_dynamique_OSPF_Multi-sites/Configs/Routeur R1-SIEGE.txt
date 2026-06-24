@@ -1,0 +1,17 @@
+Router> enable
+Router# configure terminal
+Router(config)# hostname R1-SIEGE
+R1-SIEGE(config)# interface g0/0
+R1-SIEGE(config-if)# ip address 192.168.10.1 255.255.255.0
+R1-SIEGE(config-if)# no shutdown
+R1-SIEGE(config-if)# exit
+R1-SIEGE(config)# interface g0/1
+R1-SIEGE(config-if)# ip address 10.0.12.1 255.255.255.252
+R1-SIEGE(config-if)# no shutdown
+R1-SIEGE(config-if)# exit
+
+R1-SIEGE(config)# router ospf 1
+R1-SIEGE(config-router)# network 192.168.10.0 0.0.0.255 area 0
+R1-SIEGE(config-router)# network 10.0.12.0 0.0.0.3 area 0
+R1-SIEGE# show ip ospf neighbor
+R1-SIEGE# show ip route

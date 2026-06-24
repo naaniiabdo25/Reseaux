@@ -1,0 +1,17 @@
+Router> enable
+Router# configure terminal
+Router(config)# hostname R3-AGENCE
+R3-AGENCE(config)# interface g0/0
+R3-AGENCE(config-if)# ip address 192.168.30.1 255.255.255.0
+R3-AGENCE(config-if)# no shutdown
+R3-AGENCE(config-if)# exit
+R3-AGENCE(config)# interface g0/1
+R3-AGENCE(config-if)# ip address 10.0.23.2 255.255.255.252
+R3-AGENCE(config-if)# no shutdown
+R3-AGENCE(config-if)# exit
+
+R3-AGENCE(config)# router ospf 1
+R3-AGENCE(config-router)# network 192.168.30.0 0.0.0.255 area 0
+R3-AGENCE(config-router)# network 10.0.23.0 0.0.0.3 area 0
+R3-AGENCE# show ip ospf neighbor
+R3-AGENCE# show ip route
