@@ -1,0 +1,90 @@
+
+enable
+configure terminal
+
+! Désactiver la résolution DNS
+no ip domain-lookup
+
+! Création des VLANs
+vlan 10
+name ADMIN
+exit
+
+vlan 20
+name USERS
+exit
+
+vlan 30
+name SERVER
+exit
+
+vlan 999
+name Natif
+exit
+
+! Configuration du port trunk vers le routeur (Fa0/1)
+interface fastEthernet 0/1
+switchport mode trunk
+switchport trunk native vlan 999
+switchport trunk allowed vlan 10,20,30
+no shutdown
+exit
+
+! Configuration des ports ADMIN (VLAN 10)
+interface range fastEthernet 0/2-4
+switchport mode access
+switchport access vlan 10
+no shutdown
+exit
+
+! Configuration des ports USERS (VLAN 20)
+interface range fastEthernet 0/5-7
+switchport mode access
+switchport access vlan 20
+no shutdown
+exit
+
+! Configuration du port SERVER (VLAN 30)
+interface fastEthernet 0/8
+switchport mode access
+switchport access vlan 30
+no shutdown
+exit
+
+! Sécurisation des ports inutilisés
+interface range fastEthernet 0/9-24
+shutdown
+exit
+
+! Désactiver les interfaces VLAN 1 inutilisées
+interface vlan 1
+shutdown
+exit
+
+
+
+! Mot de passe enable
+enable secret class
+
+! Bannière de connexion
+banner motd ^C Authorized Users Only! ^C
+
+! === CONFIGURATION DES LIGNES ===
+
+! Configuration de la console
+line con 0
+password cisco
+login
+logging synchronous
+exit
+
+! Configuration des lignes VTY (Telnet/SSH)
+line vty 0 15
+password cisco
+login
+exit
+
+
+! Sauvegarde de la configuration
+end
+write memory

@@ -1,0 +1,86 @@
+
+enable
+configure terminal
+
+! Désactiver la résolution DNS
+no ip domain-lookup
+
+! === CONFIGURATION DES INTERFACES ===
+
+! Interface physique
+interface GigabitEthernet0/0
+no ip address
+no shutdown
+exit
+
+! Sous-interface VLAN 10 - ADMIN
+interface GigabitEthernet0/0.10
+encapsulation dot1Q 10
+ip address 192.168.10.1 255.255.255.0
+no shutdown
+exit
+
+! Sous-interface VLAN 20 - USERS
+interface GigabitEthernet0/0.20
+encapsulation dot1Q 20
+ip address 192.168.20.1 255.255.255.0
+no shutdown
+exit
+
+! Sous-interface VLAN 30 - SERVER
+interface GigabitEthernet0/0.30
+encapsulation dot1Q 30
+ip address 192.168.30.1 255.255.255.0
+no shutdown
+exit
+
+! === CONFIGURATION DE L'ACL ===
+
+! Permettre les réponses ICMP (Echo Reply, Unreachable, Time Exceeded)
+access-list 100 permit icmp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 echo-reply
+access-list 100 permit icmp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 unreachable
+access-list 100 permit icmp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 time-exceeded
+
+! Bloquer les requêtes ICMP (Echo Request) de USERS vers ADMIN
+access-list 100 deny icmp 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255 echo
+
+! Bloquer tout autre trafic USERS vers ADMIN
+access-list 100 deny ip 192.168.20.0 0.0.0.255 192.168.10.0 0.0.0.255
+
+! Permettre tout le reste
+access-list 100 permit ip any any
+
+! === APPLICATION DE L'ACL ===
+
+! Appliquer l'ACL sur l'interface USERS en entrée
+interface GigabitEthernet0/0.20
+ip access-group 100 in
+exit
+
+! === CONFIGURATION DE LA SÉCURITÉ ===
+
+! Mot de passe enable
+enable secret class
+
+! Bannière de connexion
+banner motd ^C Authorized Users Only! ^C
+
+! === CONFIGURATION DES LIGNES ===
+
+! Configuration de la console
+line con 0
+password cisco
+login
+logging synchronous
+exit
+
+! Configuration des lignes VTY (Telnet/SSH)
+line vty 0 15
+password cisco
+login
+exit
+
+! === SAUVEGARDE ===
+
+end
+write memory
