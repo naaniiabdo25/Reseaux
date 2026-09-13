@@ -1,0 +1,51 @@
+! ============================================================
+! Config confirmee par capture (show vlan brief / show interfaces
+! trunk). Completee avec les lignes SSH/port-security du guide -
+! a recaler avec le show running-config complet si besoin.
+! ============================================================
+hostname SW-Access-1
+!
+vlan 10
+ name RH
+vlan 20
+ name IT
+vlan 99
+ name MGMT
+!
+interface FastEthernet0/1
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface FastEthernet0/2
+ switchport trunk encapsulation dot1q
+ switchport mode trunk
+!
+interface range FastEthernet0/3 - 6
+ switchport mode access
+ switchport access vlan 10
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+!
+interface range FastEthernet0/7 - 10
+ switchport mode access
+ switchport access vlan 20
+ switchport port-security
+ switchport port-security maximum 2
+ switchport port-security violation restrict
+ switchport port-security mac-address sticky
+!
+interface Vlan99
+ ip address 192.168.99.11 255.255.255.0
+ no shutdown
+!
+ip default-gateway 192.168.99.1
+!
+ip domain-name netcorp.local
+username admin privilege 15 secret Cisco123!
+line vty 0 15
+ transport input ssh
+ login local
+!
+end
